@@ -25,9 +25,9 @@ def main():
     config, _ = controller.GetConfig(uri)
     preset = {
         'Hotkey': {
-            'TriggerKeys': {'0': 'Super+v', '1': 'Control+space'},
+            'TriggerKeys': {'0': 'Control+space', '1': 'Zenkaku_Hankaku'},
             'AltTriggerKeys': '',
-            'EnumerateWithTriggerKeys': 'False',
+            'EnumerateWithTriggerKeys': 'True',
             'PrevPage': {'0': 'comma'},
             'NextPage': {'0': 'period'},
             'PrevCandidate': {'0': 'Left', '1': 'Up'},
