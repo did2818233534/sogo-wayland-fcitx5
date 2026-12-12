@@ -66,6 +66,13 @@ with tempfile.TemporaryDirectory(prefix='sogou-test-') as tmp:
    pump();return elapsed
   ic.SetCapability(dbus.UInt64(2|16|(1<<39)));ic.FocusIn();control.SetCurrentIM('sogou-native');control.Activate();pump()
   assert control.CurrentInputMethod()=='sogou-native'
+  key('.')
+  assert ic.ProcessKeyEvent(ord('.'), 0, 4, False, 0)
+  key('.')
+  assert ic.ProcessKeyEvent(ord('.'), 0, 4, False, 0)
+  key('.')
+  assert commits == ['.', '。', '.'], commits
+  commits.clear()
   for _ in range(10):
    for c in 'nihao':key(c)
    key(' ')

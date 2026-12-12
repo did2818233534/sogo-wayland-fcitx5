@@ -36,6 +36,38 @@ class Word : public CandidateWord {
 class SogouNative : public InputMethodEngine {
     GDBusConnection *bus = nullptr;
     bool modeReady = false, needsReplay = false;
+    bool chinesePunctuation = false;
+    bool openingDoubleQuote = true, openingSingleQuote = true;
+    std::string punctuationText(char key) {
+        if (chinesePunctuation) {
+            switch (key) {
+            case '.': return "。";
+            case ',': return "，";
+            case '?': return "？";
+            case '!': return "！";
+            case ':': return "：";
+            case ';': return "；";
+            case '<': return "《";
+            case '>': return "》";
+            case '\\': return "、";
+            case '(': return "（";
+            case ')': return "）";
+            case '[': return "【";
+            case ']': return "】";
+            case '^': return "……";
+            case '_': return "——";
+            case '~': return "～";
+            case '$': return "￥";
+            case '"':
+                openingDoubleQuote = !openingDoubleQuote;
+                return openingDoubleQuote ? "”" : "“";
+            case '\'':
+                openingSingleQuote = !openingSingleQuote;
+                return openingSingleQuote ? "’" : "‘";
+            }
+        }
+        return std::string(1, key);
+    }
     using Clock = std::chrono::steady_clock;
     Clock::time_point retryAfter{}, deadline{}, nextEngineRestart{};
     EventLoop *loop = nullptr;
@@ -629,6 +661,12 @@ class SogouNative : public InputMethodEngine {
         auto k = e.key().sym();
         if (k == FcitxKey_Shift_L || k == FcitxKey_Shift_R)
             return;
+        if (e.key().check(FcitxKey_period, KeyState::Ctrl)) {
+            chinesePunctuation = !chinesePunctuation;
+            openingDoubleQuote = openingSingleQuote = true;
+            e.filterAndAccept();
+            return;
+        }
         const bool punctuation = (k >= 33 && k <= 47) || (k >= 58 && k <= 64) ||
                                  (k >= 91 && k <= 96) || (k >= 123 && k <= 126);
         if (e.key().states().test(KeyState::Ctrl) || e.key().states().test(KeyState::Alt) ||
@@ -669,7 +707,7 @@ class SogouNative : public InputMethodEngine {
                 if (k == FcitxKey_space)
                     traceState(ic, "space_passthrough_empty", 0, 0, words.size());
                 if (punctuation) {
-                    ic->commitString(std::string(1, char(k)));
+                    ic->commitString(punctuationText(char(k)));
                     e.filterAndAccept();
                 }
                 return;
@@ -731,7 +769,7 @@ class SogouNative : public InputMethodEngine {
                     show(ic);
                 }
                 if (punctuation) {
-                    ic->commitString(std::string(1, char(k)));
+                    ic->commitString(punctuationText(char(k)));
                     e.filterAndAccept();
                 }
                 return;

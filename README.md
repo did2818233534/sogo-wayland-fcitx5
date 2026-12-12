@@ -17,6 +17,7 @@
 
 | 操作 | 行为 |
 | --- | --- |
+| Win + V / Ctrl + 空格 | 应用下方预设后，在英文键盘和上次使用的输入法之间切换 |
 | 字母键 | 拼音输入 |
 | 空格 / 1–5 | 提交高亮候选 / 指定候选 |
 | 右 / 下 | 下一个候选；越过末项后到下一页首项 |
@@ -24,7 +25,7 @@
 | `,` / `.` 或 PageUp / PageDown | 上一页 / 下一页 |
 | Escape | 取消当前输入 |
 | Enter | 提交原始拼音 |
-| 标点 | 默认 ASCII 英文标点；无预编辑时逗号句号正常输入 |
+| 标点 | 默认英文标点，Ctrl + . 切换中英文标点；选词时逗号、句号用于翻页 |
 
 默认一页 5 个候选。适配层不使用 Shift 切中英文，但 Fcitx5 的全局 Shift 快捷键仍需自行关闭，见安装步骤。
 
@@ -36,7 +37,7 @@
 
 ```bash
 sudo apt update
-sudo apt install build-essential pkg-config python3 \
+sudo apt install build-essential pkg-config python3 python3-dbus \
   libfcitx5core-dev libfcitx5config-dev libfcitx5utils-dev \
   libglib2.0-dev libcurl4-openssl-dev libopencc-dev \
   fcitx5 fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-qt5 \
@@ -72,6 +73,21 @@ python3 scripts/user-setup.py install
 4. 在文本编辑器中输入 `nihao`，用方向键、空格和翻页键检查候选。联网时可试 `nohao`，云端曾返回“你好”，但服务结果并不保证恒定。
 
 源码仓库与安装目录相互独立。移动或删除源码目录不会破坏已经完成的安装。
+
+### 开机预热和可选快捷键
+
+引擎服务启动后自动设置拼音模式，用 `ni` 检查本地候选并清空测试输入。预热失败时服务仍可启动。用 `journalctl --user -b -u sogou-ng-engine | grep startup_warmup` 查看结果和耗时。
+
+先把英文键盘放在输入法列表首位，再选中搜狗。以下预设会修改当前用户的 Fcitx5 全局设置，影响使用 Fcitx5 的应用。它保留已有输入法列表，替换切换键和候选导航键，禁用单按 Shift 切换，每页显示 5 个候选，启用预加载和预编辑，各输入框独立记忆状态。
+
+GNOME 如果占用了 Win + V，请先在系统键盘设置中移除通知列表的同名快捷键。如果安装了 Clipboard Indicator，也需要在扩展设置中把剪贴板历史改到其他键。若 Ctrl + . 被桌面占用，同样先解除冲突。
+
+```bash
+/usr/bin/python3 scripts/input-settings.py apply
+/usr/bin/python3 scripts/appearance.py auto
+```
+
+在搜狗模式下按 `Ctrl + .` 切换中英文标点，默认使用英文标点。单独按句号在选词时翻页。可分别用 `/usr/bin/python3 scripts/input-settings.py restore` 和 `/usr/bin/python3 scripts/appearance.py restore` 恢复预设前的设置。桌面快捷键需在原设置处恢复。
 
 ### 已经有本次开发版安装
 
